@@ -350,3 +350,52 @@
   display: flex;
   gap: 0.45rem;
 }
+
+/* Section konten API di halaman utama */
+.section--api {
+  border-top: 1px solid rgba(199, 154, 75, 0.15);
+}
+
+.home-api-grid {
+  margin-top: 0.5rem;
+}
+
+.book__cover-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--color-parchment);
+  background:
+    linear-gradient(180deg, rgba(199, 154, 75, 0.12), rgba(11, 9, 7, 0.2)),
+    linear-gradient(160deg, #5a2f22, #2a1a14 70%);
+}
+
+.book__footer {
+  margin-top: 0.65rem;
+}
+
+.shelf-state {
+  padding: 2rem 1.25rem;
+  border: 1px dashed rgba(199, 154, 75, 0.35);
+  border-radius: 1rem;
+  background: rgba(20, 16, 12, 0.6);
+  text-align: center;
+}
+
+.shelf-state__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--color-parchment);
+}
+
+.shelf-state__hint {
+  margin: 0;
+  color: var(--color-parchment-dim);
+  font-size: 0.9rem;
+}

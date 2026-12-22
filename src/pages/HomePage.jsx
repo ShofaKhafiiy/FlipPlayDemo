@@ -1,11 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { addToCollection, fetchMediaList } from '../api/mediaService';
+import AlertBanner from '../components/AlertBanner';
+import BookCard from '../components/BookCard';
+import LoadingSpinner from '../components/LoadingSpinner';
+import { useAuth } from '../context/AuthContext';
 import { initHeroScene } from '../three/heroScene';
+import { extractErrorMessage } from '../utils/errors';
 import { initParallax } from '../utils/parallax';
 
 export default function HomePage() {
   const rootRef = useRef(null);
+  const { isAuthenticated, user } = useAuth();
   const [contactStatus, setContactStatus] = useState('');
+  const [items, setItems] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [feedback, setFeedback] = useState(null);
+  const [savingId, setSavingId] = useState(null);
 
   useEffect(() => {
     const cleanupParallax = initParallax(rootRef.current || document);
@@ -23,6 +34,44 @@ export default function HomePage() {
       cleanupHero();
     };
   }, []);
+
+  const loadMedia = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const list = await fetchMediaList();
+      setItems(Array.isArray(list) ? list : []);
+      setFeedback(null);
+    } catch (error) {
+      // 401 ditangani global interceptor (redirect login + pesan sesi berakhir)
+      setFeedback({ type: 'error', text: extractErrorMessage(error) });
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMedia();
+  }, [loadMedia]);
+
+  const handleOpen = (item) => {
+    if (item?.site_url) {
+      window.open(item.site_url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleAddCollection = async (mediaId) => {
+    if (!user?.id) return;
+    setSavingId(mediaId);
+    setFeedback(null);
+    try {
+      await addToCollection(user.id, mediaId);
+      setFeedback({ type: 'success', text: 'Berhasil ditambahkan ke koleksi Anda.' });
+    } catch (error) {
+      setFeedback({ type: 'error', text: extractErrorMessage(error) });
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
@@ -102,9 +151,59 @@ export default function HomePage() {
           </figcaption>
         </figure>
 
-        <a className="hero__scroll" href="#explore">
+        <a className="hero__scroll" href="#koleksi">
           Gulir
         </a>
+      </section>
+
+      <section className="section section--api" id="koleksi">
+        <div className="section__head" data-reveal>
+          <p className="eyebrow">Koleksi FlipPlay</p>
+          <h2 className="section__title">Konten dari API.</h2>
+          <p className="section__lede">
+            Daftar media langsung dari API FlipPlay. Konten baru yang diunggah
+            creator akan muncul di sini.
+          </p>
+        </div>
+
+        <AlertBanner
+          type={feedback?.type}
+          message={feedback?.text}
+          onClose={() => setFeedback(null)}
+        />
+
+        {isLoading ? (
+          <LoadingSpinner label="Mengambil konten dari server..." />
+        ) : items.length === 0 ? (
+          <div className="shelf-state">
+            <p className="shelf-state__title">Belum ada konten.</p>
+            <p className="shelf-state__hint">
+              Konten yang ditambahkan melalui Creator Studio akan tampil di sini.
+            </p>
+          </div>
+        ) : (
+          <div className="book-grid home-api-grid">
+            {items.map((item) => (
+              <BookCard
+                key={item.id}
+                item={item}
+                onOpen={handleOpen}
+                footer={
+                  isAuthenticated ? (
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm btn--block"
+                      onClick={() => handleAddCollection(item.id)}
+                      disabled={savingId === item.id}
+                    >
+                      {savingId === item.id ? 'Menyimpan...' : '+ Simpan ke Koleksi'}
+                    </button>
+                  ) : null
+                }
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="section" id="explore">
