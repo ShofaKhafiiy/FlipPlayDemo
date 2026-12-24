@@ -124,16 +124,16 @@ export default function Navbar() {
             to="/"
             end
           >
-            Home
+            Beranda
           </NavLink>
           <a className="nav__link" href={sectionLink('#explore')}>
-            Explore
+            Jelajahi
           </a>
           <a className="nav__link" href={sectionLink('#about')}>
-            About
+            Tentang
           </a>
           <a className="nav__link" href={sectionLink('#contact')}>
-            Contact
+            Kontak
           </a>
           <NavLink
             className={({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`}
