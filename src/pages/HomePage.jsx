@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { addToCollection, fetchMediaList } from '../api/mediaService';
 import BookCard from '../components/BookCard';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ShelfStrip from '../components/ShelfStrip';
 import Toast from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
 import { initHeroScene } from '../three/heroScene';
@@ -53,7 +54,6 @@ export default function HomePage() {
   const [toast, setToast] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [copiedText, setCopiedText] = useState('');
-  const [stripVideoReady, setStripVideoReady] = useState(false);
 
   useEffect(() => {
     const cleanupParallax = initParallax(rootRef.current || document);
@@ -176,48 +176,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="shelf-strip container" aria-label="Suasana rak FlipPlay">
-          <figure className="shelf-strip__figure">
-            <div
-              className={`shelf-strip__media${
-                stripVideoReady ? ' shelf-strip__media--video' : ''
-              }`}
-            >
-              <video
-                className="shelf-strip__video"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster="/assets/nav-poster.jpg"
-                onCanPlay={() => setStripVideoReady(true)}
-                onError={() => setStripVideoReady(false)}
-              >
-                <source
-                  src="/assets/nav-loop.webm"
-                  type="video/webm"
-                  onError={() => setStripVideoReady(false)}
-                />
-                <source
-                  src="/assets/nav-loop.mp4"
-                  type="video/mp4"
-                  onError={() => setStripVideoReady(false)}
-                />
-              </video>
-              <img
-                className="shelf-strip__fallback"
-                src="/assets/nav-poster.jpg"
-                alt="Suasana rak buku digital FlipPlay"
-                loading="eager"
-              />
-            </div>
-            <figcaption className="shelf-strip__caption">
-              <span>Rak pilihan</span>
-              <span>Anime · Drama · Manga · Light Novel</span>
-            </figcaption>
-          </figure>
-        </section>
+        <ShelfStrip formats={FORMATS} />
 
         <section className="section" id="koleksi">
           <div className="section__head">

@@ -1,0 +1,115 @@
+.fp-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  margin-block: 2rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 25%, transparent);
+  border-radius: 1rem;
+  background: radial-gradient(
+    circle at 75% 20%,
+    color-mix(in srgb, var(--color-wood) 62%, var(--color-ink-2)),
+    var(--color-ink-2) 65%
+  );
+  color: var(--color-parchment);
+}
+
+.fp-shelf__info {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 22rem;
+}
+
+.fp-shelf__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+  mask-image: linear-gradient(90deg, #000 40%, transparent);
+}
+
+.fp-shelf__text {
+  position: relative;
+  padding: 2rem;
+}
+
+.fp-shelf__title {
+  margin: 0 0 0.5rem;
+  font: 500 clamp(1.8rem, 3vw, 2.5rem) / 1.1
+    var(--font-display, "Cormorant Garamond", Georgia, serif);
+}
+
+.fp-shelf__text p {
+  max-width: 38ch;
+  margin: 0 0 1.25rem;
+}
+
+.fp-shelf__books {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2rem 1.5rem;
+  border-bottom: 14px solid var(--color-wood-dark);
+}
+
+.fp-shelf__book {
+  width: 22%;
+  max-width: 5rem;
+  height: 17rem;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 35%, transparent);
+  border-radius: 4px 4px 0 0;
+  background: var(--color-wood);
+  box-shadow:
+    inset 0 14px 0 -11px var(--color-brass),
+    inset 0 -14px 0 -11px var(--color-brass);
+  color: var(--color-parchment);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.fp-shelf__book:nth-child(2) {
+  height: 20rem;
+  background-color: var(--color-wood-dark);
+}
+
+.fp-shelf__book:nth-child(3) {
+  height: 16rem;
+  background-color: color-mix(in srgb, var(--color-brass) 30%, var(--color-wood-dark));
+}
+
+.fp-shelf__book:nth-child(4) {
+  height: 18.5rem;
+  background-color: color-mix(in srgb, var(--color-parchment-dim) 14%, var(--color-ink-3));
+}
+
+.fp-shelf__book span {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 1.35rem var(--font-display, "Cormorant Garamond", Georgia, serif);
+}
+
+.fp-shelf__book[aria-pressed="true"] {
+  border-color: var(--color-brass);
+  transform: translateY(-1rem);
+}
+
+.fp-shelf__book:focus-visible {
+  outline: 2px solid var(--color-brass-soft);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .fp-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-shelf__book {
+    transition: none;
+  }
+}
