@@ -1,82 +1,177 @@
-# FlipPlay — Fullstack JWT & Creator Studio
+# FlipPlay Frontend (`demoModul1`)
 
-Lanjutan API FlipPlay (Demo Modul 5) menggunakan **Laravel + JWT (`tymon/jwt-auth`)** dan frontend **React + Vite**.
+Frontend utama aplikasi **FlipPlay** — katalog hiburan digital bertema "rak buku digital" untuk Anime, Drama, Manga, dan Light Novel. Dibangun dengan **React + Vite + Three.js** dan terhubung ke backend Laravel JWT (`flipPlay-api`).
 
-> Catatan struktur: frontend utama berada di folder **`demoModul1/`** (React + Vite, dengan style/theme asli FlipPlay dipertahankan). Folder **`flipplay-web/`** dibiarkan sebagai cadangan referensi.
+## Repositori Terkait
+- **Frontend (repo ini):** https://github.com/ShofaKhafiiy/FlipPlayFrontend
+- **Backend (Laravel API):** https://github.com/ShofaKhafiiy/flipplay-API
 
-## Akun Demo (Environment Local)
+## Deskripsi Singkat
+FlipPlay frontend menyediakan pengalaman browsing katalog yang konsisten dengan identitas visual FlipPlay (dark warm palette, aksen brass, tipografi serif/sans). Aplikasi ini menangani autentikasi JWT, tampilan katalog publik, eksplorasi Vibe Grid, penyimpanan koleksi pribadi, serta panel Creator Studio untuk role `creator/admin`.
 
-| Role      | Email                   | Password      | Akses                                                     |
-| :-------- | :---------------------- | :------------ | :-------------------------------------------------------- |
-| `user`    | `shofa@gmail.com`       | `password123` | Katalog publik & koleksi pribadi                          |
-| `creator` | `creator@flipplay.test` | `password123` | Katalog publik + **Creator Studio** (CRUD & upload cover) |
-| `admin`   | `admin@flipplay.test`   | `password123` | Seluruh fitur termasuk manajemen user                     |
+## Tech Stack
+- React 19 + React Router 7
+- Vite 8
+- Axios (API client + interceptor JWT)
+- Three.js (hero 3D book)
+- CSS custom (`theme.css`, `app-react.css`, `motion.css`)
 
-> Kredensial demo hanya dibuat saat `APP_ENV=local` atau `testing`.
+## Struktur Penting
+```text
+demoModul1/
+├── .env.example
+├── package.json
+├── public/assets/                 # nav-loop.webm/mp4, nav-poster.jpg
+└── src/
+    ├── api/                       # client.js, authService.js, mediaService.js
+    ├── components/                # Navbar, Footer, BookCard, ShelfStrip, Toast, dll.
+    ├── context/AuthContext.jsx    # state auth + guard + handler 401 global
+    ├── pages/                     # Home, VibeGrid, Login, Register, CreatorStudio
+    ├── styles/                    # theme.css, app-react.css, motion.css
+    ├── three/heroScene.js         # scene 3D hero (anchor-based)
+    └── utils/                     # storage, errors, parallax
+```
 
-## 1. Menjalankan Backend (`flipplay-api`)
+## Prasyarat
+- Node.js 18+ (disarankan LTS terbaru) dan npm
+- Backend FlipPlay aktif (`http://127.0.0.1:8000`)
+- Git
+
+## Instalasi & Konfigurasi
+
+### 1) Install dependency
+```bash
+cd demoModul1
+npm install
+```
+
+### 2) Siapkan environment
+```bash
+cp .env.example .env
+```
+
+Isi `demoModul1/.env`:
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+> `VITE_API_BASE_URL` tanpa trailing slash. Semua request API memakai nilai ini (`src/api/client.js`).
+
+### 3) Jalankan development server
+```bash
+npm run dev
+```
+Buka `http://localhost:5173`.
+
+### 4) Build & preview produksi
+```bash
+npm run build
+npm run preview
+```
+
+### 5) Lint
+```bash
+npm run lint
+```
+
+## Menjalankan Backend (dependensi API)
+Frontend membutuhkan backend untuk auth/katalog/koleksi/creator studio.
 
 ```bash
-cd flipplay-api
+cd ../flipPlay-api
 composer install
 cp .env.example .env
 php artisan key:generate
 php artisan jwt:secret
+# set DB_* ke MariaDB lokal dan buat database fliplay_api
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Pastikan di `.env` backend terisi:
-
-- `APP_URL=http://127.0.0.1:8000`
-- `FRONTEND_URL=http://localhost:5173`
-- `FILESYSTEM_DISK=public`
-
-## 2. Menjalankan Frontend (`demoModul1`)
-
-```bash
-cd demoModul1
-npm install
-cp .env.example .env
-npm run dev
+Pastikan backend `.env`:
+```env
+APP_URL=http://127.0.0.1:8000
+FRONTEND_URL=http://localhost:5173
+FILESYSTEM_DISK=public
 ```
 
-Buka `http://localhost:5173`. Pastikan `VITE_API_BASE_URL=http://127.0.0.1:8000/api` di `.env` frontend.
+## Akun Demo (local/testing)
+| Role | Email | Password | Akses |
+| --- | --- | --- | --- |
+| user | `shofa@gmail.com` | `password123` | Katalog publik + simpan koleksi |
+| creator | `creator@flipplay.test` | `password123` | + Creator Studio (CRUD media) |
+| admin | `admin@flipplay.test` | `password123` | Akses creator/admin |
 
-## 3. Pengujian API (Postman / Bruno)
+## Fitur & Cara Penggunaan
 
-**Postman Collection (sesuai ketentuan):** file `FlipPlay_API.postman_collection.json` (root project).
+### 1. Landing Page (`/`)
+- **Hero 3D:** buku 3D Three.js diposisikan ke `[data-hero-anchor]` (tidak menimpa teks), fallback aman bila WebGL/motion dibatasi.
+- **ShelfStrip interaktif:** tombol Anime/Drama/Manga/Light Novel (klik/hover/fokus) mengubah judul, deskripsi, dan gambar.
+- **Baru di rak:** memuat media dari `GET /api/media`.
+  - loading: spinner "Memuat koleksi..."
+  - error: pesan + tombol **Coba lagi**
+  - kosong: status rak kosong
+  - sukses: kartu media; klik kartu membuka `site_url` (jika ada)
+- **Kontak:** form tidak mengklaim pesan tersimpan ke server; tombol menyalin pesan ke clipboard (fallback textarea manual).
 
-1. Buka **Postman** -> *Import* -> pilih `FlipPlay_API.postman_collection.json`.
-2. Pastikan variable collection `base_url` = `http://127.0.0.1:8000/api` (default sudah ada). Variable `token`/`user_id` akan terisi otomatis.
-3. Jalankan request **Auth > Login** (akun creator/user di tabel akun demo). Script test menyimpan JWT ke variable `token` (dan `user_id`).
-4. Jalankan request lain: Public (list/detail media), Creator Studio (create/update/delete + upload cover `FormData`), Collection user.
-5. Kasus negatif tersedia di folder **Negative**: `401 Unauthorized` (tanpa token), `403 Forbidden` (role user create media), `422 Unprocessable Entity` (validasi).
+### 2. Vibe Grid (`/vibe-grid`)
+- **Gabungan data:** media lokal FlipPlay (API) + katalog Kitsu.
+- **Kontrol:** pencarian judul, filter genre, sort, filter tipe (Anime/Drama/Manga/Light Novel), load more.
+- **Detail modal:** menampilkan metadata/sinopsis; item lokal bisa disimpan ke koleksi (jika login).
 
-Catatan upload: Create/Update memakai **multipart/form-data**; pilih file pada field `cover_image`. Update memakai `POST` + field `_method=PUT`.
+Cara pakai: buka menu **Vibe Grid** → cari/filter/sort → klik kartu untuk detail.
 
-**Alternatif (Bruno):** collection setara juga tersedia di folder `bruno/FlipPlay-API/` (environment `Local`).
+### 3. Autentikasi (`/login`, `/register`)
+- Login memanggil `POST /api/auth/login`; token + user + role disimpan di `localStorage` (`flipplay_token`, `flipplay_user`, `flipplay_role`).
+- Register memanggil `POST /api/auth/register`; jika respons berisi token maka sesi langsung aktif.
+- Logout memanggil `POST /api/auth/logout` lalu membersihkan sesi lokal.
+- 401 global (selain login/register/logout) otomatis clear session dan redirect ke `/login` dengan pesan sesi berakhir.
 
-## 4. Ringkasan Endpoint API
+### 4. Koleksi Pribadi (user login)
+- Tombol **+ Simpan ke Koleksi** muncul pada kartu/item lokal saat user login.
+- Aksi memanggil `POST /api/users/{user}/collection` dengan `media_id`.
+- Feedback sukses/gagal ditampilkan lewat toast/banner.
+- Catatan: UI saat ini menyediakan aksi simpan (belum ada halaman daftar/hapus koleksi).
 
-| Method   | Endpoint                               | Auth   | Role              | Deskripsi                             |
-| :------- | :------------------------------------- | :----- | :---------------- | :------------------------------------ |
-| `POST`   | `/api/auth/register`                   | Publik | Guest             | Daftar akun baru (`user`)             |
-| `POST`   | `/api/auth/login`                      | Publik | Guest             | Login dan dapatkan JWT                |
-| `GET`    | `/api/auth/me`                         | JWT    | Login             | Profil user aktif                     |
-| `POST`   | `/api/auth/logout`                     | JWT    | Login             | Logout & blacklist JWT                |
-| `GET`    | `/api/media`                           | Publik | Semua             | List konten (`?title=`)               |
-| `GET`    | `/api/media/{media}`                   | Publik | Semua             | Detail konten                         |
-| `POST`   | `/api/creator-studio/media`            | JWT    | `creator`/`admin` | Tambah konten + cover                 |
-| `POST`   | `/api/creator-studio/media/{media}`    | JWT    | `creator`/`admin` | Update konten + cover (`_method=PUT`) |
-| `DELETE` | `/api/creator-studio/media/{media}`    | JWT    | `creator`/`admin` | Hapus konten                          |
-| `GET`    | `/api/users/{user}/collection`         | JWT    | Pemilik/`admin`   | List koleksi user                     |
-| `POST`   | `/api/users/{user}/collection`         | JWT    | Pemilik/`admin`   | Tambah ke koleksi                     |
-| `DELETE` | `/api/users/{user}/collection/{media}` | JWT    | Pemilik/`admin`   | Hapus dari koleksi                    |
+### 5. Creator Studio (`/creator-studio`, creator/admin)
+- Guard frontend: `CreatorRoute` (harus login + role `creator`/`admin`).
+- Fitur: list media, tambah media, edit media, hapus media, upload cover.
+- Upload memakai `FormData` (`cover_image`), update memakai `POST` + `_method=PUT` (kompatibel parsing file PHP).
+- Field form: judul, tipe, format, genre, tahun, sinopsis, site URL, cover image.
 
-## Troubleshooting Cepat
+Cara pakai: login sebagai creator/admin → buka **Creator Studio** → isi form → Simpan/Perbarui.
 
-- **Gambar cover tidak muncul (`404`):** Jalankan `php artisan storage:link` dan pastikan `APP_URL` menyertakan port `:8000`.
-- **Error CORS:** Pastikan `FRONTEND_URL` di `.env` backend sama persis dengan origin Vite (`http://localhost:5173`), lalu jalankan `php artisan config:clear`.
-- **Upload file saat edit tidak terbaca:** Gunakan `POST` + field `_method=PUT` pada `FormData`, bukan `PUT` langsung.
+### 6. Aksesibilitas & UX
+- Skip link ke konten.
+- Fokus keyboard terlihat (`:focus-visible`).
+- Navigasi keyboard ShelfStrip (`Tab`, `Enter/Space`, `aria-pressed`).
+- Toast memakai `role="status"`/`aria-live`.
+- `prefers-reduced-motion`: animasi/parallax/video dekoratif direduksi; hero 3D menghormati reduced motion.
+
+## Integrasi API (ringkas)
+| Fitur UI | Endpoint |
+| --- | --- |
+| Login | `POST /api/auth/login` |
+| Register | `POST /api/auth/register` |
+| Profil | `GET /api/auth/me` |
+| Logout | `POST /api/auth/logout` |
+| List/detail media | `GET /api/media`, `GET /api/media/{media}` |
+| Simpan koleksi | `POST /api/users/{user}/collection` |
+| Creator CRUD | `POST/POST(_method=PUT)/DELETE /api/creator-studio/media...` |
+
+## Skrip NPM
+- `npm run dev` — jalankan Vite dev server
+- `npm run build` — build produksi
+- `npm run preview` — preview hasil build
+- `npm run lint` — ESLint
+
+## Troubleshooting
+- **Data katalog kosong/gagal:** pastikan backend jalan di `127.0.0.1:8000` dan `VITE_API_BASE_URL` benar.
+- **CORS:** set `FRONTEND_URL=http://localhost:5173` di backend lalu `php artisan config:clear`.
+- **401/sesi habis:** login ulang; token lokal akan dibersihkan otomatis.
+- **Cover tidak tampil:** jalankan `php artisan storage:link` dan cek `APP_URL` backend.
+- **Perubahan `.env` tidak terbaca:** restart `npm run dev`.
+
+## Catatan Repo
+- File `repomix-output.*` bersifat lokal/artefak dan **tidak perlu dipush**.
