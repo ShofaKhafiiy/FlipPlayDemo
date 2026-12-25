@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addToCollection, fetchMediaList } from '../api/mediaService';
+import { Link } from 'react-router-dom';
+import {
+  addToCollection,
+  fetchMediaList,
+  fetchUserCollection,
+  removeFromCollection,
+} from '../api/mediaService';
 import AlertBanner from '../components/AlertBanner';
 import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../utils/errors';
@@ -88,11 +94,27 @@ export default function VibeGridPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAppending, setIsAppending] = useState(false);
   const [savingId, setSavingId] = useState(null);
+  const [savedIds, setSavedIds] = useState(() => new Set());
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [modalFeedback, setModalFeedback] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [status, setStatus] = useState('Membuka katalog…');
   const [errorMsg, setErrorMsg] = useState('');
   const [activeItem, setActiveItem] = useState(null);
   const [reloadTick, setReloadTick] = useState(0);
+
+  const openModal = (item) => {
+    setModalFeedback(null);
+    setActiveItem(item);
+  };
+
+  const closeModal = () => {
+    setModalFeedback(null);
+    setActiveItem(null);
+  };
+
+  const effectiveSavedIds = isAuthenticated && user?.id ? savedIds : new Set();
+  const effectiveShowSavedOnly = isAuthenticated && showSavedOnly;
 
   // Debounce pencarian 350ms persis seperti vibe-grid.js asli
   useEffect(() => {
@@ -167,15 +189,56 @@ export default function VibeGridPage() {
     return () => controller.abort();
   }, [kind, query, sort, reloadTick]);
 
-  const handleAddCollection = async (localMediaId) => {
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) return;
+    let active = true;
+    fetchUserCollection(user.id)
+      .then((list) => {
+        if (!active) return;
+        const ids = new Set(list.map((m) => Number(m?.id)).filter(Boolean));
+        setSavedIds(ids);
+      })
+      .catch(() => {
+        // Diam-diam abaikan jika gagal memuat status koleksi awal
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, user?.id]);
+
+  const handleToggleCollection = async (localMediaId) => {
     if (!user?.id || !localMediaId) return;
-    setSavingId(localMediaId);
+    const idNum = Number(localMediaId);
+    const isSaved = effectiveSavedIds.has(idNum);
+    setSavingId(idNum);
     setFeedback(null);
+    setModalFeedback(null);
     try {
-      await addToCollection(user.id, localMediaId);
-      setFeedback({ type: 'success', text: 'Berhasil ditambahkan ke koleksi Anda.' });
+      if (isSaved) {
+        await removeFromCollection(user.id, idNum);
+        setSavedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(idNum);
+          return next;
+        });
+        const msg = { type: 'success', text: 'Dihapus dari Koleksi pribadi Anda.' };
+        setFeedback(msg);
+        setModalFeedback(msg);
+      } else {
+        await addToCollection(user.id, idNum);
+        setSavedIds((prev) => {
+          const next = new Set(prev);
+          next.add(idNum);
+          return next;
+        });
+        const msg = { type: 'success', text: 'Berhasil ditambahkan ke Koleksi Anda.' };
+        setFeedback(msg);
+        setModalFeedback(msg);
+      }
     } catch (error) {
-      setFeedback({ type: 'error', text: extractErrorMessage(error) });
+      const msg = { type: 'error', text: extractErrorMessage(error) };
+      setFeedback(msg);
+      setModalFeedback(msg);
     } finally {
       setSavingId(null);
     }
@@ -186,24 +249,30 @@ export default function VibeGridPage() {
     if (!dialog) return;
     if (activeItem) {
       if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
+      document.body.style.overflow = 'hidden';
+    } else {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = '';
     }
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [activeItem]);
 
   const categories = useMemo(() => (collectCategories(items) || []).slice(0, 12), [items]);
   const activeCategory = category !== 'all' && !categories.includes(category) ? 'all' : category;
 
-  const filteredItems = useMemo(
-    () =>
+  const filteredItems = useMemo(() => {
+    const base =
       filterMedia(items, {
         query,
         auraId,
         category: activeCategory,
         kind,
-      }) || [],
-    [items, query, auraId, activeCategory, kind]
-  );
+      }) || [];
+    if (!effectiveShowSavedOnly) return base;
+    return base.filter((item) => item.source === 'local' && effectiveSavedIds.has(Number(item.localId)));
+  }, [items, query, auraId, activeCategory, kind, effectiveShowSavedOnly, effectiveSavedIds]);
 
   const handleLoadMore = async () => {
     if (isLoading || isAppending || nextOffset === null) return;
@@ -245,6 +314,7 @@ export default function VibeGridPage() {
   };
 
   const emptyMessage = () => {
+    if (effectiveShowSavedOnly) return 'Belum ada judul di Koleksi saya.';
     if (query) return `Tidak ada hasil untuk “${query}”.`;
     if (auraId !== ALL_AURA_ID) return `Tidak ada judul untuk vibe ${getAuraLabel(auraId)}.`;
     if (activeCategory !== 'all') return 'Tidak ada judul di kategori ini.';
@@ -254,16 +324,18 @@ export default function VibeGridPage() {
   return (
     <main id="konten">
       <section className="page-head">
-        <p className="eyebrow">The Vibe Grid</p>
-        <h1>Katalog Anime &amp; Manga</h1>
-        <p>
+        <div className="ambient-orb ambient-orb--brass" data-depth="0.32" aria-hidden="true" />
+        <div className="ambient-orb ambient-orb--ember" data-depth="0.2" aria-hidden="true" />
+        <p className="eyebrow" data-reveal="down">The Vibe Grid</p>
+        <h1 data-reveal="up" data-depth="0.12">Katalog Anime &amp; Manga</h1>
+        <p data-reveal="up">
           Cari judul, pilih jenis, saring kategori, lalu tentukan urutan rak.
           Tekan sebuah kartu untuk melihat detail.
         </p>
       </section>
 
       <section className="section library" id="katalog">
-        <div className="library-toolbar">
+        <div className="library-toolbar" data-reveal="up">
           <label className="field">
             <span className="field__label">Cari judul</span>
             <input
@@ -301,6 +373,16 @@ export default function VibeGridPage() {
                   {opt.label}
                 </button>
               ))}
+              {isAuthenticated && (
+                <button
+                  className={`chip${effectiveShowSavedOnly ? ' is-active' : ''}`}
+                  type="button"
+                  aria-pressed={effectiveShowSavedOnly}
+                  onClick={() => setShowSavedOnly((prev) => !prev)}
+                >
+                  Koleksi saya ({effectiveSavedIds.size})
+                </button>
+              )}
             </div>
           </div>
 
@@ -323,7 +405,7 @@ export default function VibeGridPage() {
           </label>
         </div>
 
-        <div className="library-vibes">
+        <div className="library-vibes" data-reveal="fade">
           <span className="field__label">Vibe</span>
           <div className="chips chips--aura" role="group" aria-label="Filter aura">
             {AURA_OPTIONS.map(({ id, label, hint }) => (
@@ -380,7 +462,7 @@ export default function VibeGridPage() {
           </div>
         )}
 
-        <div className="book-grid" aria-live="polite" aria-busy={isLoading ? 'true' : 'false'}>
+        <div className="book-grid" data-stagger="45" aria-live="polite" aria-busy={isLoading ? 'true' : 'false'}>
           {isLoading ? (
             Array.from({ length: 8 }, (_, idx) => (
               <div key={idx} className="skeleton-card" aria-hidden="true">
@@ -403,13 +485,14 @@ export default function VibeGridPage() {
           ) : (
             filteredItems.map((item) => {
               const meta = [item.kindLabel, item.year].filter(Boolean).join(' · ');
+              const isSaved = item.source === 'local' && effectiveSavedIds.has(Number(item.localId));
               return (
-                <article key={item.id} className="book" style={parseBookStyle(item)}>
+                <article key={item.id} className="book" data-reveal="up" data-tilt style={parseBookStyle(item)}>
                   <button
                     className="book__open"
                     type="button"
                     aria-label={`Lihat detail ${item.title}`}
-                    onClick={() => setActiveItem(item)}
+                    onClick={() => openModal(item)}
                   >
                     <span className="book__cover">
                       <span
@@ -421,6 +504,7 @@ export default function VibeGridPage() {
                       {item.rating ? (
                         <span className="book__rating">{formatRating(item.rating)}</span>
                       ) : null}
+                      {isSaved && <span className="book__saved">✓ Tersimpan</span>}
                     </span>
                     <span className="book__title">{item.title}</span>
                     <span className="book__meta">{meta}</span>
@@ -449,9 +533,9 @@ export default function VibeGridPage() {
         ref={dialogRef}
         className="modal"
         aria-labelledby="modal-title"
-        onClose={() => setActiveItem(null)}
+        onClose={closeModal}
         onClick={(e) => {
-          if (e.target === dialogRef.current) setActiveItem(null);
+          if (e.target === dialogRef.current) closeModal();
         }}
       >
         {activeItem && (
@@ -460,7 +544,7 @@ export default function VibeGridPage() {
               className="modal__close"
               type="button"
               aria-label="Tutup detail"
-              onClick={() => setActiveItem(null)}
+              onClick={closeModal}
             >
               ×
             </button>
@@ -468,8 +552,18 @@ export default function VibeGridPage() {
               className="modal__poster"
               style={activeItem.poster ? { backgroundImage: `url('${activeItem.poster}')` } : undefined}
               aria-hidden="true"
-            />
+            >
+              {!activeItem.poster && (
+                <span className="modal__poster-fallback">{activeItem.title}</span>
+              )}
+            </div>
             <div className="modal__body">
+              <div className="modal__badges">
+                {activeItem.source === 'local' &&
+                  effectiveSavedIds.has(Number(activeItem.localId)) && (
+                    <span className="modal__saved-badge">✓ Tersimpan di Koleksi</span>
+                  )}
+              </div>
               <h2 className="modal__title" id="modal-title">
                 {activeItem.title}
               </h2>
@@ -495,20 +589,40 @@ export default function VibeGridPage() {
               <p className="modal__synopsis">
                 {activeItem.synopsis || 'Belum ada sinopsis untuk judul ini.'}
               </p>
+              {modalFeedback && (
+                <p
+                  className={`modal__feedback${modalFeedback.type === 'error' ? ' modal__feedback--error' : ''}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {modalFeedback.text}
+                </p>
+              )}
               <div className="modal__actions">
                 {activeItem.source === 'local' && isAuthenticated && (
                   <button
                     type="button"
-                    className="btn btn--brass"
-                    onClick={() => handleAddCollection(activeItem.localId)}
-                    disabled={savingId === activeItem.localId}
+                    className={
+                      effectiveSavedIds.has(Number(activeItem.localId)) ? 'btn btn--ghost' : 'btn btn--brass'
+                    }
+                    onClick={() => handleToggleCollection(activeItem.localId)}
+                    disabled={savingId === Number(activeItem.localId)}
                   >
-                    {savingId === activeItem.localId ? 'Menyimpan…' : '+ Simpan ke Koleksi'}
+                    {savingId === Number(activeItem.localId)
+                      ? 'Memproses…'
+                      : effectiveSavedIds.has(Number(activeItem.localId))
+                        ? 'Hapus dari Koleksi'
+                        : '+ Simpan ke Koleksi'}
                   </button>
+                )}
+                {activeItem.source === 'local' && !isAuthenticated && (
+                  <Link className="btn btn--brass" to="/login">
+                    Login untuk menyimpan
+                  </Link>
                 )}
                 {activeItem.url && (
                   <a
-                    className={activeItem.source === 'local' && isAuthenticated ? 'btn btn--ghost' : 'btn btn--brass'}
+                    className={activeItem.source === 'local' ? 'btn btn--ghost' : 'btn btn--brass'}
                     href={activeItem.url}
                     target="_blank"
                     rel="noopener noreferrer"

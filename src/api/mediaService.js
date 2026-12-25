@@ -47,6 +47,8 @@ export async function deleteMedia(id) {
 
 export async function fetchUserCollection(userId) {
   const { data } = await api.get(`/users/${userId}/collection`);
+  const collection = data?.data?.collection ?? data?.collection;
+  if (Array.isArray(collection)) return collection;
   return unwrapList(data);
 }
 

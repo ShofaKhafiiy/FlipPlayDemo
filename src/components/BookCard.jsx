@@ -5,7 +5,7 @@ export default function BookCard({ item, onOpen, footer }) {
   const imageUrl = !imgError ? item.cover_url || item.cover_image_url || null : null;
 
   return (
-    <article className="book">
+    <article className="book" data-reveal="up" data-tilt>
       <button type="button" className="book__open" onClick={() => onOpen?.(item)}>
         <span className="book__cover">
           {imageUrl ? (
