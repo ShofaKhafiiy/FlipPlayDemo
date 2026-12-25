@@ -1,0 +1,242 @@
+.fp-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  margin-block: 2rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 28%, transparent);
+  border-radius: 1rem;
+  background: radial-gradient(
+    circle at 75% 20%,
+    color-mix(in srgb, var(--color-wood) 62%, var(--color-ink-2)),
+    var(--color-ink-2) 65%
+  );
+  color: var(--color-parchment);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.36);
+}
+
+.fp-shelf__info {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 22rem;
+  overflow: hidden;
+}
+
+.fp-shelf__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fp-shelf__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.07);
+  filter: saturate(0.85) brightness(0.92);
+  mask-image: linear-gradient(90deg, #000 38%, transparent 98%);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 720ms ease;
+  will-change: opacity, transform;
+}
+
+.fp-shelf__image.is-active {
+  opacity: 0.42;
+  transform: scale(1);
+  filter: saturate(1.04) brightness(1);
+}
+
+.fp-shelf__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(11, 9, 7, 0.72) 0%, rgba(11, 9, 7, 0.14) 55%, transparent 100%),
+    linear-gradient(90deg, rgba(11, 9, 7, 0.55) 0%, transparent 72%);
+}
+
+.fp-shelf__text {
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
+}
+
+.fp-shelf__eyebrow {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brass-soft);
+  animation: fp-text-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fp-shelf__title {
+  margin: 0 0 0.55rem;
+  font: 500 clamp(1.8rem, 3vw, 2.5rem) / 1.1
+    var(--font-display, "Cormorant Garamond", Georgia, serif);
+  animation: fp-text-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+
+.fp-shelf__copy {
+  max-width: 38ch;
+  margin: 0 0 1.25rem;
+  color: var(--color-parchment-dim);
+  animation: fp-text-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.fp-shelf__cta {
+  animation: fp-text-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 165ms both;
+}
+
+@keyframes fp-text-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.fp-shelf__books {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 2rem 1.5rem;
+  padding-top: 1.5rem;
+  border-bottom: 14px solid var(--color-wood-dark);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+
+.fp-shelf__book {
+  position: relative;
+  width: 22%;
+  max-width: 5rem;
+  height: 17rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 35%, transparent);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: var(--color-wood);
+  box-shadow:
+    inset 0 14px 0 -11px var(--color-brass),
+    inset 0 -14px 0 -11px var(--color-brass),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+  color: var(--color-parchment-dim);
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 340ms ease,
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms ease,
+    filter 340ms ease;
+  will-change: transform, box-shadow;
+}
+
+.fp-shelf__book::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 226, 170, 0.14) 0%,
+    transparent 28%,
+    transparent 74%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 360ms ease;
+}
+
+.fp-shelf__book:nth-child(2) {
+  height: 20rem;
+  background-color: var(--color-wood-dark);
+}
+
+.fp-shelf__book:nth-child(3) {
+  height: 16rem;
+  background-color: color-mix(in srgb, var(--color-brass) 30%, var(--color-wood-dark));
+}
+
+.fp-shelf__book:nth-child(4) {
+  height: 18.5rem;
+  background-color: color-mix(in srgb, var(--color-parchment-dim) 14%, var(--color-ink-3));
+}
+
+.fp-shelf__book span {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 1.35rem var(--font-display, "Cormorant Garamond", Georgia, serif);
+  letter-spacing: 0.04em;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), color 300ms ease;
+}
+
+.fp-shelf__book:hover:not([aria-pressed="true"]) {
+  border-color: color-mix(in srgb, var(--color-brass) 62%, transparent);
+  color: var(--color-parchment);
+  transform: translate3d(0, -0.5rem, 0);
+}
+
+.fp-shelf__book[aria-pressed="true"] {
+  border-color: var(--color-brass);
+  color: var(--color-parchment);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 14px 0 -10px var(--color-brass-soft),
+    inset 0 -14px 0 -10px var(--color-brass-soft),
+    0 18px 34px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(199, 154, 75, 0.24);
+  transform: translate3d(0, -1.25rem, 0) scale(1.02);
+}
+
+.fp-shelf__book[aria-pressed="true"]::before {
+  opacity: 1;
+}
+
+.fp-shelf__book[aria-pressed="true"] span {
+  color: var(--color-brass-soft);
+  transform: rotate(180deg) translateY(3px);
+}
+
+.fp-shelf__book:focus-visible {
+  outline: 2px solid var(--color-brass-soft);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .fp-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-shelf__image,
+  .fp-shelf__book,
+  .fp-shelf__book::before,
+  .fp-shelf__book span {
+    transition: none;
+  }
+
+  .fp-shelf__eyebrow,
+  .fp-shelf__title,
+  .fp-shelf__copy,
+  .fp-shelf__cta {
+    animation: none;
+  }
+}
+

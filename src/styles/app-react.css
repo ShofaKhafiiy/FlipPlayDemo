@@ -1,0 +1,463 @@
+/* Tambahan style KHUSUS komponen baru React (Auth, Creator Studio, Alert, Loading).
+   Tidak menimpa style asli demoModul1 (src/styles/theme.css). */
+
+.app-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > main {
+  flex: 1;
+}
+
+/* Tambahan kontrol auth di Navbar */
+
+.nav__link--accent {
+  color: var(--color-brass-soft);
+}
+
+.nav__auth {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 0.4rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid rgba(199, 154, 75, 0.25);
+}
+
+.nav__user {
+  font-size: 0.78rem;
+  color: var(--color-parchment-dim);
+  white-space: nowrap;
+}
+
+.btn--sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--danger {
+  border-color: rgba(214, 96, 82, 0.45);
+  color: #f4b2a9;
+  background: rgba(168, 56, 44, 0.18);
+}
+
+.btn--danger:hover {
+  background: rgba(168, 56, 44, 0.35);
+}
+
+.btn--sm:disabled,
+.btn--block:disabled,
+.btn--danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 899px) {
+  .nav__auth {
+    margin-left: 0;
+    padding-left: 0;
+    padding-top: 0.75rem;
+    margin-top: 0.4rem;
+    border-left: 0;
+    border-top: 1px solid rgba(199, 154, 75, 0.2);
+    flex-wrap: wrap;
+  }
+}
+
+/* Alert Banner */
+
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.25rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(199, 154, 75, 0.35);
+  background: rgba(199, 154, 75, 0.08);
+  color: var(--color-parchment);
+  font-size: 0.88rem;
+}
+
+.alert-success {
+  border-color: rgba(114, 179, 128, 0.45);
+  background: rgba(48, 108, 62, 0.2);
+  color: #cde8d2;
+}
+
+.alert-warning {
+  border-color: rgba(226, 192, 122, 0.5);
+  background: rgba(199, 154, 75, 0.14);
+  color: var(--color-brass-soft);
+}
+
+.alert-error {
+  border-color: rgba(214, 96, 82, 0.5);
+  background: rgba(168, 56, 44, 0.2);
+  color: #f4c1b9;
+}
+
+.alert-info {
+  border-color: rgba(199, 154, 75, 0.35);
+  background: rgba(199, 154, 75, 0.1);
+  color: var(--color-parchment);
+}
+
+.alert-close {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.alert-close:hover {
+  opacity: 1;
+}
+
+/* Loading Spinner */
+
+.loading-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  color: var(--color-parchment-dim);
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 2px solid rgba(199, 154, 75, 0.25);
+  border-top-color: var(--color-brass-soft);
+  animation: flipplay-spin 0.8s linear infinite;
+}
+
+@keyframes flipplay-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Halaman Auth (Login / Register) */
+
+.auth-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 7rem 1.25rem 4rem;
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  border: 1px solid rgba(199, 154, 75, 0.24);
+  border-radius: 1.4rem;
+  background: var(--color-ink-2);
+  box-shadow: 0 28px 60px -30px rgba(0, 0, 0, 0.85);
+}
+
+.auth-card h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.auth-card__lede {
+  color: var(--color-parchment-dim);
+  font-size: 0.9rem;
+  margin: 0 0 1.5rem;
+}
+
+.form-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-error {
+  color: #f4b2a9;
+  font-size: 0.78rem;
+}
+
+.auth-footer {
+  margin: 1.4rem 0 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--color-parchment-dim);
+}
+
+.auth-footer a {
+  color: var(--color-brass-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Creator Studio */
+
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .studio-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.studio-card {
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid rgba(199, 154, 75, 0.22);
+  border-radius: 1.25rem;
+  background: var(--color-ink-2);
+}
+
+.studio-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+}
+
+.studio-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.preview-box {
+  margin-top: 0.65rem;
+  border: 1px solid rgba(199, 154, 75, 0.22);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  max-width: 220px;
+  background: var(--color-ink-3);
+}
+
+.preview-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
+
+.studio-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.studio-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid rgba(199, 154, 75, 0.16);
+  border-radius: 0.9rem;
+  background: rgba(11, 9, 7, 0.45);
+}
+
+@media (max-width: 540px) {
+  .studio-item {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .studio-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+.studio-thumb {
+  width: 64px;
+  height: 86px;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: var(--color-ink-3);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: var(--color-parchment-dim);
+}
+
+.studio-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.studio-info {
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.studio-info strong {
+  font-size: 0.95rem;
+  color: var(--color-parchment);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-info small {
+  font-size: 0.78rem;
+  color: var(--color-parchment-dim);
+}
+
+.studio-link {
+  font-size: 0.78rem;
+  color: var(--color-brass-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: fit-content;
+}
+
+.studio-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+/* Koleksi di halaman utama */
+
+.home-api-grid {
+  margin-top: 0.5rem;
+}
+
+.book__cover-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--color-parchment);
+  background:
+    linear-gradient(180deg, rgba(199, 154, 75, 0.12), rgba(11, 9, 7, 0.2)),
+    linear-gradient(160deg, var(--color-wood), var(--color-wood-dark) 70%);
+}
+
+.book__footer {
+  margin-top: 0.65rem;
+}
+
+.shelf-state {
+  padding: 2rem 1.25rem;
+  border: 1px dashed rgba(199, 154, 75, 0.35);
+  border-radius: 1rem;
+  background: rgba(20, 16, 12, 0.6);
+  text-align: center;
+}
+
+.shelf-state--error {
+  border-style: solid;
+  border-color: rgba(214, 96, 82, 0.5);
+  background: rgba(168, 56, 44, 0.14);
+}
+
+.shelf-state__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--color-parchment);
+}
+
+.shelf-state__hint {
+  margin: 0;
+  color: var(--color-parchment-dim);
+  font-size: 0.9rem;
+}
+
+.shelf-state__retry {
+  margin-top: 1rem;
+}
+
+/* Toast notifikasi dekat pengguna */
+
+.toast {
+  position: fixed;
+  right: var(--gutter, 1.25rem);
+  bottom: 1.5rem;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(400px, calc(100% - 2 * var(--gutter, 1.25rem)));
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgba(199, 154, 75, 0.45);
+  border-radius: 0.85rem;
+  background: var(--color-ink-2);
+  color: var(--color-parchment);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.9);
+  font-size: 0.88rem;
+}
+
+.toast--success {
+  border-color: rgba(114, 179, 128, 0.55);
+}
+
+.toast--warning {
+  border-color: rgba(226, 192, 122, 0.55);
+}
+
+.toast--error {
+  border-color: rgba(214, 96, 82, 0.6);
+  color: #f4c1b9;
+}
+
+.toast__close {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.toast__close:hover {
+  opacity: 1;
+}
+
+@media (max-width: 560px) {
+  .toast {
+    right: 50%;
+    transform: translateX(50%);
+  }
+}

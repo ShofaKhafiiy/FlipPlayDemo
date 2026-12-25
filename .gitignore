@@ -16,3 +16,5 @@ npm-debug.log*
 Thumbs.db
 repomix-output.md
 repomix-output.xml
+# Build output
+dist/
