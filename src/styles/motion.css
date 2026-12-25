@@ -1,0 +1,326 @@
+/* ==========================================================================
+   FlipPlay Motion & Parallax System
+   GPU-composited animations, scroll reveals, parallax depth & ambient polish
+   ========================================================================== */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Top reading / scroll progress hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 120;
+  pointer-events: none;
+  background: linear-gradient(90deg, #9d7332, #e2b86a, #f3d79e);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  box-shadow: 0 0 10px rgba(216, 162, 74, 0.55);
+  transition: transform 80ms linear;
+}
+
+/* Route entrance */
+.page-enter {
+  animation: page-fade-up 560ms var(--ease-out-expo) both;
+}
+
+@keyframes page-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Hero staggered entrance */
+.hero__title {
+  animation: hero-rise 780ms var(--ease-out-expo) 60ms both;
+}
+
+.hero__lede {
+  animation: hero-rise 780ms var(--ease-out-expo) 170ms both;
+}
+
+.hero__actions {
+  animation: hero-rise 780ms var(--ease-out-expo) 270ms both;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Ambient radial glow orbs behind headings & auth cards */
+.page-head,
+.auth-page {
+  position: relative;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(56px);
+  z-index: 0;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+.ambient-orb--brass {
+  width: clamp(220px, 34vw, 460px);
+  height: clamp(220px, 34vw, 460px);
+  top: -120px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(205, 156, 74, 0.22), rgba(205, 156, 74, 0) 70%);
+  animation: orb-drift 11s ease-in-out infinite alternate;
+}
+
+.ambient-orb--ember {
+  width: clamp(200px, 30vw, 400px);
+  height: clamp(200px, 30vw, 400px);
+  bottom: -140px;
+  left: 6%;
+  background: radial-gradient(circle, rgba(130, 56, 38, 0.22), rgba(130, 56, 38, 0) 70%);
+  animation: orb-drift 14s ease-in-out infinite alternate-reverse;
+}
+
+.page-head > *:not(.ambient-orb),
+.auth-page > *:not(.ambient-orb) {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes orb-drift {
+  from {
+    opacity: 0.72;
+    margin-top: 0;
+  }
+  to {
+    opacity: 1;
+    margin-top: 18px;
+  }
+}
+
+/* Scroll-reveal base + variants */
+[data-reveal].will-reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 720ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 780ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+
+[data-reveal="up"].will-reveal,
+[data-reveal=""].will-reveal,
+[data-reveal].will-reveal {
+  transform: translate3d(0, 26px, 0);
+}
+
+[data-reveal="down"].will-reveal {
+  transform: translate3d(0, -24px, 0);
+}
+
+[data-reveal="left"].will-reveal {
+  transform: translate3d(-28px, 0, 0);
+}
+
+[data-reveal="right"].will-reveal {
+  transform: translate3d(28px, 0, 0);
+}
+
+[data-reveal="scale"].will-reveal {
+  transform: translate3d(0, 16px, 0) scale(0.95);
+}
+
+[data-reveal="fade"].will-reveal {
+  transform: none;
+}
+
+[data-reveal].will-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Parallax depth transform */
+[data-depth] {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(var(--parallax-scale, 1));
+  will-change: transform;
+}
+
+/* Tactile 3D hover tilt */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 260ms var(--ease-soft),
+    border-color 260ms ease,
+    box-shadow 300ms ease;
+  will-change: transform;
+}
+
+/* Button shimmer sweep */
+.btn--brass {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--brass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 244, 214, 0.34) 48%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 620ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn--brass:hover::after {
+  transform: translateX(125%);
+}
+
+/* Shelf strip parallax & hover polish */
+.shelf-strip__figure {
+  overflow: hidden;
+}
+
+.shelf-strip__media img,
+.shelf-strip__media video {
+  transition: transform 700ms var(--ease-out-expo);
+}
+
+.shelf-strip__figure:hover .shelf-strip__media img,
+.shelf-strip__figure:hover .shelf-strip__media video {
+  transform: scale(1.03);
+}
+
+/* Format cards micro-interaction */
+.format-card {
+  overflow: hidden;
+  transition:
+    transform 340ms var(--ease-out-expo),
+    border-color 280ms ease,
+    box-shadow 340ms ease;
+}
+
+.format-card__media {
+  transition: transform 720ms var(--ease-out-expo), filter 420ms ease;
+}
+
+.format-card:hover {
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(199, 154, 75, 0.28);
+}
+
+.format-card:hover .format-card__media {
+  transform: scale(1.055);
+  filter: saturate(1.08);
+}
+
+/* Book cards subtle hover lift */
+.book {
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.book:hover {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translate3d(0, -6px, 0);
+}
+
+/* Vibe Grid modal dialog entrance */
+.modal[open] .modal__panel {
+  animation: modal-pop 340ms var(--ease-out-expo) both;
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Creator Studio item hover */
+.studio-item {
+  transition:
+    transform 240ms var(--ease-out-expo),
+    border-color 240ms ease,
+    background-color 240ms ease;
+}
+
+.studio-item:hover {
+  transform: translate3d(4px, 0, 0);
+  border-color: rgba(199, 154, 75, 0.35);
+}
+
+/* Auth card entrance */
+.auth-card {
+  animation: auth-enter 640ms var(--ease-out-expo) both;
+}
+
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .ambient-orb {
+    display: none;
+  }
+
+  .page-enter,
+  .hero__title,
+  .hero__lede,
+  .hero__actions,
+  .auth-card,
+  .modal[open] .modal__panel {
+    animation: none !important;
+  }
+
+  [data-reveal].will-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [data-depth],
+  [data-tilt],
+  .book:hover,
+  .format-card:hover .format-card__media,
+  .studio-item:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .btn--brass::after {
+    display: none;
+  }
+}

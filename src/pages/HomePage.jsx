@@ -8,7 +8,6 @@ import Toast from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
 import { initHeroScene } from '../three/heroScene';
 import { extractErrorMessage } from '../utils/errors';
-import { initParallax } from '../utils/parallax';
 
 const FORMATS = [
   {
@@ -56,7 +55,6 @@ export default function HomePage() {
   const [copiedText, setCopiedText] = useState('');
 
   useEffect(() => {
-    const cleanupParallax = initParallax(rootRef.current || document);
     const controller = new AbortController();
     let cleanupHero = () => {};
     initHeroScene(rootRef.current?.querySelector('[data-hero]'), {
@@ -67,7 +65,6 @@ export default function HomePage() {
     });
     return () => {
       controller.abort();
-      cleanupParallax();
       cleanupHero();
     };
   }, []);
@@ -145,12 +142,12 @@ export default function HomePage() {
     <>
       <main id="konten" ref={rootRef}>
         <section className="hero" id="home" data-hero>
-          <div className="hero__poster" aria-hidden="true" />
+          <div className="hero__poster" data-depth="0.22" aria-hidden="true" />
           <canvas className="hero__canvas" data-hero-canvas aria-hidden="true" />
           <div className="hero__vignette" aria-hidden="true" />
 
           <div className="hero__inner container">
-            <div className="hero__content">
+            <div className="hero__content" data-depth="0.38">
               <h1 className="hero__title">
                 Watch it.<br />
                 Read it.<br />
@@ -179,7 +176,7 @@ export default function HomePage() {
         <ShelfStrip formats={FORMATS} />
 
         <section className="section" id="koleksi">
-          <div className="section__head">
+          <div className="section__head" data-reveal="up" data-depth="0.14">
             <h2 className="section__title">Baru di rak</h2>
             <p className="section__lede">
               Koleksi media FlipPlay yang bisa kamu buka dan simpan ke daftar pribadi.
@@ -204,7 +201,7 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            <div className="book-grid home-api-grid">
+            <div className="book-grid home-api-grid" data-stagger="60">
               {items.map((item) => (
                 <BookCard
                   key={item.id}
@@ -229,16 +226,16 @@ export default function HomePage() {
         </section>
 
         <section className="section" id="explore">
-          <div className="section__head">
+          <div className="section__head" data-reveal="up" data-depth="0.14">
             <h2 className="section__title">Empat format, satu rak</h2>
             <p className="section__lede">
               Pilih cerita sesuai suasana tanpa berpindah-pindah platform.
             </p>
           </div>
 
-          <div className="format-grid">
+          <div className="format-grid" data-stagger="90">
             {FORMATS.map((format) => (
-              <article className="format-card" key={format.kind}>
+              <article className="format-card" key={format.kind} data-reveal="up" data-tilt>
                 <img
                   className="format-card__media"
                   src={format.image}
@@ -256,7 +253,7 @@ export default function HomePage() {
         </section>
 
         <section className="section section--about" id="about">
-          <div className="about__copy">
+          <div className="about__copy" data-reveal="left" data-depth="0.18">
             <h2 className="section__title">
               Tidak perlu memilih antara menonton atau membaca.
             </h2>
@@ -273,8 +270,8 @@ export default function HomePage() {
         </section>
 
         <section className="section" id="contact">
-          <div className="contact">
-            <div className="contact__head">
+          <div className="contact" data-reveal="up">
+            <div className="contact__head" data-depth="0.1">
               <h2 className="section__title">Punya cerita untuk FlipPlay?</h2>
               <p className="section__lede">
                 Formulir ini belum terhubung ke layanan pengiriman pesan, jadi isian

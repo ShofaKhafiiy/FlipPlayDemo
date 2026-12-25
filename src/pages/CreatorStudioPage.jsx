@@ -177,9 +177,11 @@ export default function CreatorStudioPage() {
   return (
     <main id="konten">
       <section className="page-head">
-        <p className="eyebrow">Ruang Kreator</p>
-        <h1>Creator Studio</h1>
-        <p>
+        <div className="ambient-orb ambient-orb--brass" data-depth="0.32" aria-hidden="true" />
+        <div className="ambient-orb ambient-orb--ember" data-depth="0.2" aria-hidden="true" />
+        <p className="eyebrow" data-reveal="down">Ruang Kreator</p>
+        <h1 data-reveal="up" data-depth="0.12">Creator Studio</h1>
+        <p data-reveal="up">
           Tambah, perbarui, upload cover (FormData), dan hapus konten FlipPlay.
         </p>
       </section>
@@ -192,7 +194,7 @@ export default function CreatorStudioPage() {
         />
 
         <div className="studio-layout">
-          <div className="studio-card">
+          <div className="studio-card" data-reveal="left">
             <h2>{editingItem ? `Edit: ${editingItem.title}` : 'Tambah Konten Baru'}</h2>
 
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
@@ -387,7 +389,7 @@ export default function CreatorStudioPage() {
             </form>
           </div>
 
-          <div className="studio-card">
+          <div className="studio-card" data-reveal="right">
             <h2>Daftar Konten ({items.length})</h2>
 
             {isLoading ? (
@@ -395,9 +397,9 @@ export default function CreatorStudioPage() {
             ) : items.length === 0 ? (
               <p className="status">Belum ada konten. Tambahkan lewat form di samping.</p>
             ) : (
-              <div className="studio-list">
+              <div className="studio-list" data-stagger="55">
                 {items.map((item) => (
-                  <div key={item.id} className="studio-item">
+                  <div key={item.id} className="studio-item" data-reveal="up">
                     <div className="studio-thumb">
                       {item.cover_url ? (
                         <img src={item.cover_url} alt={item.title} />

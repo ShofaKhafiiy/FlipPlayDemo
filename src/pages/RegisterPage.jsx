@@ -51,7 +51,9 @@ export default function RegisterPage() {
 
   return (
     <main className="auth-page" id="konten">
-      <section className="auth-card">
+      <div className="ambient-orb ambient-orb--brass" data-depth="0.3" aria-hidden="true" />
+      <div className="ambient-orb ambient-orb--ember" data-depth="0.22" aria-hidden="true" />
+      <section className="auth-card" data-tilt>
         <p className="eyebrow">Buat Akun</p>
         <h1>Registrasi Akun</h1>
         <p className="auth-card__lede">
